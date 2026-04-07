@@ -205,6 +205,31 @@
             position: relative;
         }
 
+        /* 肖像图片 */
+        .character-portrait {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            border: 3px solid var(--gold);
+            position: relative;
+            background: var(--parchment-dark);
+        }
+
+        .character-portrait img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.3s ease;
+        }
+
+        .card-container:hover .character-portrait img {
+            transform: scale(1.05);
+        }
+
         .character-seal.benedictine { background: linear-gradient(145deg, var(--crimson) 0%, var(--crimson-dark) 100%); }
         .character-seal.franciscan { background: linear-gradient(145deg, var(--forest) 0%, var(--forest-light) 100%); }
         .character-seal.victim { background: linear-gradient(145deg, #6b4c3a 0%, #4a3a2a 100%); }
@@ -379,8 +404,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal franciscan">
-                            <span class="seal-icon">✠</span>
+                        <div class="character-portrait">
+                            <img src="images/william-of-baskerville.png" alt="威廉·巴斯克维尔">
                         </div>
                         <div class="card-title">Investigator</div>
                     </div>
@@ -431,8 +456,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/adso-of-melk.png" alt="阿德索·梅尔克">
                         </div>
                         <div class="card-title">Narrator</div>
                     </div>
@@ -483,8 +508,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal villain">
-                            <span class="seal-icon">✟</span>
+                        <div class="character-portrait">
+                            <img src="images/jorge-de-burgos.png" alt="豪尔赫·德·布尔戈斯">
                         </div>
                         <div class="card-title">Antagonist</div>
                     </div>
@@ -535,8 +560,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/abbot-abbo.png" alt="阿博院长">
                         </div>
                         <div class="card-title">Abbot</div>
                     </div>
@@ -587,8 +612,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal franciscan">
-                            <span class="seal-icon">☩</span>
+                        <div class="character-portrait">
+                            <img src="images/ubertino-da-casale.png" alt="乌贝蒂诺·达·卡萨莱">
                         </div>
                         <div class="card-title">Mystic</div>
                     </div>
@@ -639,8 +664,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal franciscan">
-                            <span class="seal-icon">☩</span>
+                        <div class="character-portrait">
+                            <img src="images/michele-da-cesena.png" alt="米凯莱·达·切塞纳">
                         </div>
                         <div class="card-title">Reformer</div>
                     </div>
@@ -690,8 +715,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal outsider">
-                            <span class="seal-icon">✠</span>
+                        <div class="character-portrait">
+                            <img src="images/bernard-gui.png" alt="贝尔纳·居伊">
                         </div>
                         <div class="card-title">Inquisitor</div>
                     </div>
@@ -742,8 +767,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/malachi-of-hildesheim.png" alt="马拉希·德·赫林">
                         </div>
                         <div class="card-title">Librarian</div>
                     </div>
@@ -793,8 +818,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/berengar-of-arundel.png" alt="贝伦加·德·阿尔杜因">
                         </div>
                         <div class="card-title">Assistant</div>
                     </div>
@@ -844,8 +869,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/severinus-of-sankt-wendel.png" alt="塞维里努斯·德·萨克森">
                         </div>
                         <div class="card-title">Herbalist</div>
                     </div>
@@ -895,8 +920,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal victim">
-                            <span class="seal-icon">✝</span>
+                        <div class="character-portrait">
+                            <img src="images/adelmo-of-otranto.png" alt="阿德尔莫·德·奥特朗托">
                         </div>
                         <div class="card-title">Illuminator</div>
                     </div>
@@ -946,8 +971,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal victim">
-                            <span class="seal-icon">✝</span>
+                        <div class="character-portrait">
+                            <img src="images/venantius-of-salvemec.png" alt="韦南修斯·德·萨洛韦">
                         </div>
                         <div class="card-title">Translator</div>
                     </div>
@@ -997,8 +1022,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal outsider">
-                            <span class="seal-icon">❀</span>
+                        <div class="character-portrait">
+                            <img src="images/the-girl.png" alt="村女">
                         </div>
                         <div class="card-title">Village Girl</div>
                     </div>
@@ -1049,8 +1074,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal outsider">
-                            <span class="seal-icon">⚒</span>
+                        <div class="character-portrait">
+                            <img src="images/remigio-of-varagine.png" alt="雷米焦·达·瓦罗纳">
                         </div>
                         <div class="card-title">Servant</div>
                     </div>
@@ -1100,8 +1125,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal outsider">
-                            <span class="seal-icon">⚒</span>
+                        <div class="character-portrait">
+                            <img src="images/salvatore.png" alt="萨尔瓦托雷">
                         </div>
                         <div class="card-title">Servant</div>
                     </div>
@@ -1151,8 +1176,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal outsider">
-                            <span class="seal-icon">⚒</span>
+                        <div class="character-portrait">
+                            <img src="images/nicholas-of-morimondo.png" alt="尼古拉">
                         </div>
                         <div class="card-title">Glassmaker</div>
                     </div>
@@ -1202,8 +1227,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/aymaro-of-alessandria.png" alt="艾马罗·达·阿斯切利">
                         </div>
                         <div class="card-title">Monk</div>
                     </div>
@@ -1253,8 +1278,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/benno-of-uppsala.png" alt="本诺·达·乌普萨拉">
                         </div>
                         <div class="card-title">Scribe</div>
                     </div>
@@ -1304,8 +1329,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/alinardo-of-grottaferrata.png" alt="阿尔金多">
                         </div>
                         <div class="card-title">Librarian</div>
                     </div>
@@ -1355,8 +1380,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/pacificus-of-tivoli.png" alt="帕奇菲科·达·蒂沃利">
                         </div>
                         <div class="card-title">Monk</div>
                     </div>
@@ -1406,8 +1431,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/vasto.png" alt="瓦斯托">
                         </div>
                         <div class="card-title">Cellarer</div>
                     </div>
@@ -1457,8 +1482,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal outsider">
-                            <span class="seal-icon">⚔</span>
+                        <div class="character-portrait">
+                            <img src="images/giovanni.png" alt="乔瓦尼">
                         </div>
                         <div class="card-title">Soldier</div>
                     </div>
@@ -1508,8 +1533,8 @@
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-seal benedictine">
-                            <span class="seal-icon">✙</span>
+                        <div class="character-portrait">
+                            <img src="images/adso-of-melk.png" alt="老阿德索">
                         </div>
                         <div class="card-title">Narrator</div>
                     </div>
