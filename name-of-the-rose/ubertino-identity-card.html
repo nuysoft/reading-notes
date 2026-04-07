@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乌贝蒂诺·达·卡萨莱 · 身份卡</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f5f0e1;
+            --parchment-dark: #e8dcc0;
+            --ink: #2c2416;
+            --ink-light: #5c4d3c;
+            --crimson: #8b2635;
+            --crimson-dark: #5c1820;
+            --gold: #c9a227;
+            --gold-light: #e8d5a3;
+            --forest: #2d4a3e;
+            --forest-light: #4a6a5e;
+            --shadow: rgba(44, 36, 22, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: linear-gradient(135deg, #1a2a1e 0%, #0f1f13 50%, #0a150f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* 背景装饰 - 神秘光芒 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 30% 20%, rgba(201, 162, 39, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 70% 80%, rgba(45, 74, 62, 0.2) 0%, transparent 40%);
+            pointer-events: none;
+        }
+
+        /* 卡片容器 */
+        .card-container {
+            position: relative;
+            width: 420px;
+            perspective: 1000px;
+        }
+
+        /* 身份卡主体 */
+        .identity-card {
+            position: relative;
+            background: var(--parchment);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 
+                0 25px 80px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(45, 74, 62, 0.4),
+                inset 0 0 100px rgba(45, 74, 62, 0.08);
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        .card-container:hover .identity-card {
+            transform: rotateY(-5deg) rotateX(2deg);
+        }
+
+        /* 羊皮纸纹理 */
+        .identity-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.04;
+            pointer-events: none;
+        }
+
+        /* 装饰边框 */
+        .card-border {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            border: 2px double var(--forest);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .card-border::before {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            right: 6px;
+            bottom: 6px;
+            border: 1px solid var(--forest-light);
+            border-radius: 2px;
+        }
+
+        /* 角落装饰 */
+        .corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            z-index: 10;
+        }
+
+        .corner-tl { top: 20px; left: 20px; border-top: 3px solid var(--forest); border-left: 3px solid var(--forest); }
+        .corner-tr { top: 20px; right: 20px; border-top: 3px solid var(--forest); border-right: 3px solid var(--forest); }
+        .corner-bl { bottom: 20px; left: 20px; border-bottom: 3px solid var(--forest); border-left: 3px solid var(--forest); }
+        .corner-br { bottom: 20px; right: 20px; border-bottom: 3px solid var(--forest); border-right: 3px solid var(--forest); }
+
+        /* 卡片内容 */
+        .card-content {
+            position: relative;
+            padding: 50px 35px 40px;
+            z-index: 5;
+        }
+
+        /* 顶部徽章区域 */
+        .card-header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .franciscan-seal {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            background: linear-gradient(145deg, var(--forest) 0%, var(--forest-light) 50%, var(--forest) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 2px 5px rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .franciscan-seal::before {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+        }
+
+        .seal-icon {
+            font-family: 'UnifrakturMaguntia', serif;
+            font-size: 40px;
+            color: var(--gold);
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            color: var(--forest);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .card-subtitle {
+            font-family: 'UnifrakturMaguntia', serif;
+            font-size: 1.1rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+        }
+
+        /* 姓名区域 */
+        .name-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-top: 1px solid var(--forest-light);
+            border-bottom: 1px solid var(--forest-light);
+            position: relative;
+        }
+
+        .name-section::before,
+        .name-section::after {
+            content: '✦';
+            position: absolute;
+            color: var(--gold);
+            font-size: 12px;
+        }
+
+        .name-section::before {
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .name-section::after {
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .name-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            color: var(--forest);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .name-main {
+            font-family: 'UnifrakturMaguntia', serif;
+            font-size: 2rem;
+            color: var(--ink);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .name-sub {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--forest);
+            letter-spacing: 1px;
+        }
+
+        /* 信息网格 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.6rem;
+            color: var(--forest);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-family: 'Crimson Text', serif;
+            font-size: 1rem;
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* 描述区域 */
+        .description {
+            background: rgba(45, 74, 62, 0.08);
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            border-left: 3px solid var(--forest);
+        }
+
+        .description-text {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: var(--ink);
+            text-align: justify;
+            font-style: italic;
+        }
+
+        /* 特征标签 */
+        .traits-section {
+            margin-bottom: 25px;
+        }
+
+        .traits-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            color: var(--forest);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .traits-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .trait-tag {
+            background: var(--forest);
+            color: var(--parchment);
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            border-radius: 3px;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+        }
+
+        .trait-tag.highlight {
+            background: var(--gold);
+            color: var(--ink);
+        }
+
+        /* 引用区域 */
+        .quote-section {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(to bottom, transparent, rgba(45, 74, 62, 0.05));
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .quote-mark {
+            font-family: 'UnifrakturMaguntia', serif;
+            font-size: 3rem;
+            color: var(--forest);
+            line-height: 1;
+            opacity: 0.5;
+        }
+
+        .quote-text {
+            font-size: 0.95rem;
+            color: var(--ink);
+            font-style: italic;
+            line-height: 1.6;
+            margin: -10px 0 10px;
+        }
+
+        .quote-source {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            color: var(--forest);
+            letter-spacing: 1px;
+        }
+
+        /* 底部编号 */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--forest-light);
+            margin-top: 10px;
+        }
+
+        .card-id {
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            color: var(--forest);
+            letter-spacing: 1px;
+        }
+
+        .card-date {
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        /* 悬停效果 */
+        .identity-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.1),
+                transparent
+            );
+            transition: left 0.7s ease;
+        }
+
+        .card-container:hover .identity-card::after {
+            left: 100%;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .card-container {
+                width: 100%;
+                max-width: 360px;
+            }
+
+            .card-content {
+                padding: 40px 25px 30px;
+            }
+
+            .name-main {
+                font-size: 1.7rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="identity-card">
+            <!-- 装饰边框 -->
+            <div class="card-border"></div>
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+
+            <!-- 卡片内容 -->
+            <div class="card-content">
+                <!-- 顶部徽章 -->
+                <div class="card-header">
+                    <div class="franciscan-seal">
+                        <span class="seal-icon">☩</span>
+                    </div>
+                    <div class="card-title">Ordo Fratrum Minorum</div>
+                    <div class="card-subtitle">方济各会</div>
+                </div>
+
+                <!-- 姓名 -->
+                <div class="name-section">
+                    <div class="name-label">Mysticus & Theologus</div>
+                    <div class="name-main">乌贝蒂诺·达·卡萨莱</div>
+                    <div class="name-sub">Ubertino da Casale</div>
+                </div>
+
+                <!-- 基本信息 -->
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">年龄</div>
+                        <div class="info-value">约55岁</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">身份</div>
+                        <div class="info-value">神秘主义者</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">修会</div>
+                        <div class="info-value">方济各会</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">关系</div>
+                        <div class="info-value">威廉老友</div>
+                    </div>
+                </div>
+
+                <!-- 描述 -->
+                <div class="description">
+                    <p class="description-text">
+                        方济各会神秘主义神学家，以《橄榄树》一书闻名。对异端有敏锐的直觉，能够洞察人心的黑暗。他与威廉是老友，两人在信仰和理性之间有着深刻的交流。他代表着中世纪神秘主义传统，强调直接的灵性体验。
+                    </p>
+                </div>
+
+                <!-- 特征标签 -->
+                <div class="traits-section">
+                    <div class="traits-title">性格特征</div>
+                    <div class="traits-list">
+                        <span class="trait-tag highlight">神秘</span>
+                        <span class="trait-tag">直觉敏锐</span>
+                        <span class="trait-tag">虔诚</span>
+                        <span class="trait-tag">洞察</span>
+                        <span class="trait-tag">智慧</span>
+                    </div>
+                </div>
+
+                <!-- 引用 -->
+                <div class="quote-section">
+                    <div class="quote-mark">"</div>
+                    <p class="quote-text">
+                        我能够嗅出异端的气息，就像猎犬嗅出猎物一样。这不是理性，而是灵魂的直觉。
+                    </p>
+                    <div class="quote-source">— 乌贝蒂诺对威廉说</div>
+                </div>
+
+                <!-- 底部 -->
+                <div class="card-footer">
+                    <div class="card-id">ID: UBE-1327-002</div>
+                    <div class="card-date">Anno Domini 1327</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

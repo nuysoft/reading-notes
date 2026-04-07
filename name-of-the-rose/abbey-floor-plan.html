@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《玫瑰的名字》修道院平面图</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f5f0e1;
+            --parchment-dark: #e8dcc0;
+            --ink: #2c2416;
+            --ink-light: #5c4d3c;
+            --crimson: #8b2635;
+            --gold: #c9a227;
+            --forest: #2d4a3e;
+            --stone: #8b8680;
+            --shadow: rgba(44, 36, 22, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: var(--parchment);
+            color: var(--ink);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 羊皮纸纹理 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 装饰边框 */
+        .manuscript-border {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px double var(--ink);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .corner {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            z-index: 11;
+            pointer-events: none;
+        }
+
+        .corner-tl { top: 10px; left: 10px; border-top: 3px solid var(--crimson); border-left: 3px solid var(--crimson); }
+        .corner-tr { top: 10px; right: 10px; border-top: 3px solid var(--crimson); border-right: 3px solid var(--crimson); }
+        .corner-bl { bottom: 10px; left: 10px; border-bottom: 3px solid var(--crimson); border-left: 3px solid var(--crimson); }
+        .corner-br { bottom: 10px; right: 10px; border-bottom: 3px solid var(--crimson); border-right: 3px solid var(--crimson); }
+
+        /* 标题 */
+        .header {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 20;
+            background: var(--parchment);
+            padding: 0 30px;
+        }
+
+        .header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--crimson);
+            letter-spacing: 3px;
+        }
+
+        .header .subtitle {
+            font-size: 0.85rem;
+            color: var(--ink-light);
+            letter-spacing: 2px;
+        }
+
+        /* 图例面板 */
+        .legend-panel {
+            position: fixed;
+            left: 30px;
+            top: 100px;
+            z-index: 20;
+            background: var(--parchment-dark);
+            border: 1px solid var(--ink-light);
+            padding: 20px;
+            border-radius: 4px;
+            max-width: 220px;
+        }
+
+        .legend-panel h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--crimson);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            font-size: 0.85rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background 0.2s;
+        }
+
+        .legend-item:hover {
+            background: rgba(139, 38, 53, 0.1);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            border: 1px solid var(--ink);
+        }
+
+        .legend-color.library { background: var(--crimson); }
+        .legend-color.church { background: var(--gold); }
+        .legend-color.kitchen { background: var(--forest); }
+        .legend-color.infirmary { background: #6b8e9f; }
+        .legend-color.dormitory { background: var(--stone); }
+        .legend-color.courtyard { background: #d4c4a8; }
+        .legend-color.cliff { background: #4a4a4a; }
+
+        /* 信息面板 */
+        .info-panel {
+            position: fixed;
+            right: 30px;
+            top: 100px;
+            width: 300px;
+            max-height: calc(100vh - 140px);
+            background: var(--parchment-dark);
+            border: 1px solid var(--ink-light);
+            padding: 20px;
+            z-index: 20;
+            overflow-y: auto;
+            display: none;
+            border-radius: 4px;
+        }
+
+        .info-panel.visible {
+            display: block;
+        }
+
+        .info-panel h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--crimson);
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--ink-light);
+        }
+
+        .info-panel .location-type {
+            display: inline-block;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            font-family: 'Cinzel', serif;
+            background: var(--crimson);
+            color: var(--parchment);
+            border-radius: 2px;
+        }
+
+        .info-panel p {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .info-panel .events {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--ink-light);
+        }
+
+        .info-panel .events h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--ink-light);
+            margin-bottom: 10px;
+        }
+
+        .info-panel .event-item {
+            padding: 5px 0;
+            font-size: 0.85rem;
+            color: var(--crimson);
+        }
+
+        .close-panel {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--ink-light);
+        }
+
+        .close-panel:hover {
+            color: var(--crimson);
+        }
+
+        /* 平面图容器 */
+        .floor-plan-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 700px;
+            z-index: 5;
+        }
+
+        /* SVG 样式 */
+        .room {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .room:hover {
+            filter: brightness(1.1);
+        }
+
+        .room-path {
+            stroke: var(--ink);
+            stroke-width: 2;
+            fill-opacity: 0.7;
+        }
+
+        .room-label {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            fill: var(--ink);
+            text-anchor: middle;
+            pointer-events: none;
+            font-weight: 600;
+        }
+
+        .room-label.small {
+            font-size: 9px;
+        }
+
+        .wall {
+            stroke: var(--ink);
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .wall.thick {
+            stroke-width: 5;
+        }
+
+        .door {
+            stroke: var(--ink);
+            stroke-width: 1;
+            fill: none;
+        }
+
+        .window {
+            stroke: var(--ink);
+            stroke-width: 1;
+            stroke-dasharray: 5,3;
+        }
+
+        .stair {
+            stroke: var(--ink);
+            stroke-width: 1;
+            fill: none;
+        }
+
+        .icon {
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            fill: var(--crimson);
+            text-anchor: middle;
+        }
+
+        .compass {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+        }
+
+        .scale {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.8rem;
+            color: var(--ink-light);
+        }
+
+        /* 工具提示 */
+        .tooltip {
+            position: absolute;
+            padding: 10px 15px;
+            background: var(--ink);
+            color: var(--parchment);
+            font-size: 0.85rem;
+            border-radius: 4px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .tooltip.visible {
+            opacity: 1;
+        }
+
+        /* 楼层切换 */
+        .floor-switcher {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            gap: 10px;
+        }
+
+        .floor-btn {
+            padding: 10px 25px;
+            background: var(--parchment-dark);
+            border: 1px solid var(--ink-light);
+            color: var(--ink);
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .floor-btn:hover, .floor-btn.active {
+            background: var(--crimson);
+            color: var(--parchment);
+            border-color: var(--crimson);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .floor-plan-container {
+                width: 600px;
+                height: 525px;
+            }
+            
+            .legend-panel {
+                left: 10px;
+                top: 80px;
+                max-width: 150px;
+                padding: 10px;
+            }
+            
+            .info-panel {
+                right: 10px;
+                width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰边框 -->
+    <div class="manuscript-border"></div>
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <!-- 标题 -->
+    <div class="header">
+        <h1>Abbey Floor Plan</h1>
+        <div class="subtitle">修道院平面图 · 1327年</div>
+    </div>
+
+    <!-- 图例 -->
+    <div class="legend-panel">
+        <h3>图例</h3>
+        <div class="legend-item" data-room="library">
+            <div class="legend-color library"></div>
+            <span>图书馆/迷宫</span>
+        </div>
+        <div class="legend-item" data-room="church">
+            <div class="legend-color church"></div>
+            <span>教堂/礼拜堂</span>
+        </div>
+        <div class="legend-item" data-room="kitchen">
+            <div class="legend-color kitchen"></div>
+            <span>厨房/餐厅</span>
+        </div>
+        <div class="legend-item" data-room="infirmary">
+            <div class="legend-color infirmary"></div>
+            <span>医务室/实验室</span>
+        </div>
+        <div class="legend-item" data-room="dormitory">
+            <div class="legend-color dormitory"></div>
+            <span>宿舍/居室</span>
+        </div>
+        <div class="legend-item" data-room="courtyard">
+            <div class="legend-color courtyard"></div>
+            <span>庭院/回廊</span>
+        </div>
+        <div class="legend-item" data-room="cliff">
+            <div class="legend-color cliff"></div>
+            <span>悬崖/深渊</span>
+        </div>
+    </div>
+
+    <!-- 信息面板 -->
+    <div class="info-panel" id="info-panel">
+        <button class="close-panel" onclick="closePanel()">&times;</button>
+        <div id="panel-content"></div>
+    </div>
+
+    <!-- 平面图 -->
+    <div class="floor-plan-container">
+        <svg viewBox="0 0 800 700" width="100%" height="100%">
+            <!-- 定义 -->
+            <defs>
+                <pattern id="stone" patternUnits="userSpaceOnUse" width="20" height="20">
+                    <rect width="20" height="20" fill="#8b8680"/>
+                    <circle cx="5" cy="5" r="1" fill="#6b6b6b"/>
+                    <circle cx="15" cy="12" r="1" fill="#6b6b6b"/>
+                </pattern>
+                <pattern id="grass" patternUnits="userSpaceOnUse" width="30" height="30">
+                    <rect width="30" height="30" fill="#2d4a3e"/>
+                    <circle cx="10" cy="10" r="2" fill="#3d5a4e"/>
+                    <circle cx="20" cy="20" r="2" fill="#1d3a2e"/>
+                </pattern>
+            </defs>
+
+            <!-- 悬崖/深渊（北侧） -->
+            <rect x="0" y="0" width="800" height="100" fill="#4a4a4a" opacity="0.3"/>
+            <text x="400" y="50" class="room-label" fill="#666" font-size="14">悬崖 · 深渊</text>
+
+            <!-- 主建筑群外轮廓 -->
+            <rect x="100" y="100" width="600" height="500" fill="none" stroke="#2c2416" stroke-width="4"/>
+
+            <!-- === 北翼：图书馆区域 === -->
+            <!-- 图书馆主体（A字形） -->
+            <path class="room-path" data-room="library" fill="#8b2635" 
+                d="M 150 100 L 250 100 L 280 150 L 320 150 L 350 100 L 450 100 
+                   L 480 200 L 450 300 L 350 300 L 320 250 L 280 250 
+                   L 250 300 L 150 300 L 120 200 Z"/>
+            
+            <!-- 中央塔楼 -->
+            <rect class="room-path" data-room="tower" x="280" y="150" width="40" height="100" 
+                fill="#5c1820" stroke="#2c2416" stroke-width="2"/>
+            <text x="300" y="205" class="room-label small" fill="#f5f0e1">塔</text>
+
+            <!-- 图书馆标签 -->
+            <text x="200" y="200" class="room-label" fill="#f5f0e1">图书馆</text>
+            <text x="400" y="200" class="room-label" fill="#f5f0e1">迷宫</text>
+            <text x="300" y="280" class="room-label small" fill="#f5f0e1">非洲之终</text>
+
+            <!-- === 中庭区域 === -->
+            <!-- 中央庭院（回廊围绕） -->
+            <rect class="room-path" data-room="courtyard" x="250" y="320" width="300" height="150" 
+                fill="#d4c4a8" stroke="#2c2416" stroke-width="2"/>
+            
+            <!-- 回廊 -->
+            <rect x="240" y="310" width="320" height="10" fill="none" stroke="#2c2416" stroke-width="2"/>
+            <rect x="240" y="470" width="320" height="10" fill="none" stroke="#2c2416" stroke-width="2"/>
+            <rect x="240" y="310" width="10" height="170" fill="none" stroke="#2c2416" stroke-width="2"/>
+            <rect x="550" y="310" width="10" height="170" fill="none" stroke="#2c2416" stroke-width="2"/>
+
+            <text x="400" y="400" class="room-label">中央庭院</text>
+            <text x="400" y="420" class="room-label small">（回廊）</text>
+
+            <!-- === 东翼：教堂区域 === -->
+            <!-- 主教堂 -->
+            <path class="room-path" data-room="church" fill="#c9a227"
+                d="M 550 100 L 700 100 L 700 350 L 650 400 L 600 350 L 550 350 Z"/>
+            <text x="625" y="200" class="room-label">主教堂</text>
+            <text x="625" y="220" class="room-label small">（马拉希之死）</text>
+
+            <!-- 小礼拜堂 -->
+            <rect class="room-path" data-room="chapel" x="550" y="360" width="80" height="60" 
+                fill="#d4b43a" stroke="#2c2416" stroke-width="2"/>
+            <text x="590" y="395" class="room-label small">礼拜堂</text>
+
+            <!-- === 西翼：生活区域 === -->
+            <!-- 餐厅/食堂 -->
+            <rect class="room-path" data-room="kitchen" x="100" y="320" width="130" height="100" 
+                fill="#2d4a3e" stroke="#2c2416" stroke-width="2"/>
+            <text x="165" y="365" class="room-label" fill="#f5f0e1">餐厅</text>
+            <text x="165" y="385" class="room-label small" fill="#f5f0e1">（食堂）</text>
+
+            <!-- 厨房 -->
+            <rect class="room-path" data-room="kitchen" x="100" y="430" width="100" height="80" 
+                fill="#1d3a2e" stroke="#2c2416" stroke-width="2"/>
+            <text x="150" y="475" class="room-label small" fill="#f5f0e1">厨房</text>
+
+            <!-- 医务室/实验室 -->
+            <rect class="room-path" data-room="infirmary" x="210" y="490" width="120" height="80" 
+                fill="#6b8e9f" stroke="#2c2416" stroke-width="2"/>
+            <text x="270" y="525" class="room-label small">医务室</text>
+            <text x="270" y="545" class="room-label small" fill="#5c1820">（塞维里努斯之死）</text>
+
+            <!-- === 南翼：宿舍区域 === -->
+            <!-- 修士宿舍（东侧） -->
+            <rect class="room-path" data-room="dormitory" x="450" y="490" width="120" height="80" 
+                fill="#8b8680" stroke="#2c2416" stroke-width="2"/>
+            <text x="510" y="535" class="room-label small">修士宿舍</text>
+
+            <!-- 客房（威廉和阿德索） -->
+            <rect class="room-path" data-room="guest" x="580" y="490" width="100" height="80" 
+                fill="#9b9690" stroke="#2c2416" stroke-width="2"/>
+            <text x="630" y="535" class="room-label small">客房</text>
+
+            <!-- 缮写室 -->
+            <rect class="room-path" data-room="scriptorium" x="340" y="490" width="100" height="80" 
+                fill="#a09080" stroke="#2c2416" stroke-width="2"/>
+            <text x="390" y="535" class="room-label small">缮写室</text>
+
+            <!-- === 入口区域 === -->
+            <!-- 大门 -->
+            <rect x="380" y="580" width="40" height="20" fill="none" stroke="#2c2416" stroke-width="3"/>
+            <text x="400" y="615" class="room-label small">大门</text>
+
+            <!-- === 外部区域 === -->
+            <!-- 马厩/仓库 -->
+            <rect class="room-path" data-room="stable" x="100" y="520" width="80" height="60" 
+                fill="#7b7670" stroke="#2c2416" stroke-width="2"/>
+            <text x="140" y="555" class="room-label small">马厩</text>
+
+            <!-- 花园/墓地 -->
+            <ellipse class="room-path" data-room="garden" cx="650" cy="580" rx="80" ry="40" 
+                fill="#3d5a4e" stroke="#2c2416" stroke-width="2"/>
+            <text x="650" y="585" class="room-label small" fill="#f5f0e1">墓地/花园</text>
+
+            <!-- === 标注 === -->
+            <!-- 北 -->
+            <text x="400" y="85" class="room-label" font-size="12">N</text>
+            <line x1="400" y1="90" x2="400" y2="100" stroke="#2c2416" stroke-width="2"/>
+
+            <!-- 事件标记 -->
+            <circle cx="300" cy="120" r="8" fill="#ff6b35" opacity="0.8"/>
+            <text x="300" y="125" class="icon" fill="white" font-size="10">1</text>
+
+            <circle cx="150" cy="470" r="8" fill="#ff6b35" opacity="0.8"/>
+            <text x="150" y="475" class="icon" fill="white" font-size="10">2</text>
+
+            <circle cx="270" cy="530" r="8" fill="#ff6b35" opacity="0.8"/>
+            <text x="270" y="535" class="icon" fill="white" font-size="10">3</text>
+
+            <circle cx="625" cy="250" r="8" fill="#ff6b35" opacity="0.8"/>
+            <text x="625" y="255" class="icon" fill="white" font-size="10">4</text>
+
+            <!-- 图例说明 -->
+            <text x="700" y="650" class="room-label small" text-anchor="end">标记 1-4: 死亡事件发生地</text>
+        </svg>
+
+        <!-- 指北针 -->
+        <svg class="compass" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="35" fill="none" stroke="#2c2416" stroke-width="2"/>
+            <polygon points="40,10 45,35 40,40 35,35" fill="#8b2635"/>
+            <polygon points="40,70 45,45 40,40 35,45" fill="#2c2416"/>
+            <text x="40" y="25" text-anchor="middle" font-family="Cinzel" font-size="12" fill="#2c2416">N</text>
+        </svg>
+
+        <!-- 比例尺 -->
+        <div class="scale">
+            <div style="border-bottom: 2px solid #2c2416; width: 50px; margin-bottom: 5px;"></div>
+            <div>约50米</div>
+        </div>
+    </div>
+
+    <!-- 楼层切换 -->
+    <div class="floor-switcher">
+        <button class="floor-btn active" data-floor="main">主层</button>
+        <button class="floor-btn" data-floor="library">图书馆上层</button>
+        <button class="floor-btn" data-floor="underground">地下</button>
+    </div>
+
+    <!-- 工具提示 -->
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // 房间数据
+        const roomData = {
+            library: {
+                name: "图书馆/迷宫",
+                type: "library",
+                description: "修道院的核心建筑，一座按宇宙地图设计的巨大迷宫。藏书涵盖各学科，包括许多禁书。只有图书管理员掌握完整路径，进入者可能永远迷失。",
+                events: ["韦南修斯在此发现'非洲之终'线索", "贝伦加试图盗取禁书", "马拉希在此被操控"]
+            },
+            tower: {
+                name: "中央塔楼",
+                type: "library",
+                description: "图书馆的最高点，俯瞰悬崖和深渊。塔楼连接天地，是神秘体验的发生地。",
+                events: ["阿德尔莫从塔楼坠落身亡（第一日）", "阿德索在此看到神秘光芒"]
+            },
+            church: {
+                name: "主教堂",
+                type: "church",
+                description: "宗教生活的中心，举行日常礼拜和重大仪式。宏伟的哥特式建筑，彩色玻璃窗描绘圣经故事。",
+                events: ["马拉希在教堂中突然中毒身亡（第六日）", "神学辩论在此举行"]
+            },
+            chapel: {
+                name: "小礼拜堂",
+                type: "church",
+                description: "供私人祈祷和静修的小型礼拜堂，氛围更为私密和宁静。",
+                events: ["阿德尔莫在此告解后精神崩溃"]
+            },
+            kitchen: {
+                name: "厨房与餐厅",
+                type: "kitchen",
+                description: "修道院的餐饮中心，包括大厨房和修士餐厅。日常供应修士们的饮食，也是信息交流的场所。",
+                events: ["韦南修斯被发现溺死在猪血桶中（第二日）", "贝伦加尸体在附近浴缸被发现（第三日）"]
+            },
+            infirmary: {
+                name: "医务室与实验室",
+                type: "infirmary",
+                description: "塞维里努斯工作的地方，摆满了草药、瓶罐和实验器具。这里既有救人的药物也有杀人的毒药，是自然科学在中世纪教会中的藏身之处。",
+                events: ["塞维里努斯在自己的实验室被杀（第五日）", "威廉在此发现毒药来源的线索"]
+            },
+            dormitory: {
+                name: "修士宿舍",
+                type: "dormitory",
+                description: "修士们的居住区域，简朴的单人房间，每个房间有床、书桌和祈祷角。",
+                events: ["贝伦加的房间藏有重要线索"]
+            },
+            guest: {
+                name: "客房",
+                type: "dormitory",
+                description: "供访客居住的客房，威廉和阿德索在此下榻。比修士宿舍稍为舒适。",
+                events: ["威廉在此整理线索和推理"]
+            },
+            scriptorium: {
+                name: "缮写室",
+                type: "dormitory",
+                description: "修士们抄写和装饰手抄本的地方。珍贵的书籍在此诞生，也是知识传承的场所。",
+                events: ["阿德尔莫在此绘制插图", "韦南修斯在此进行翻译工作"]
+            },
+            courtyard: {
+                name: "中央庭院与回廊",
+                type: "courtyard",
+                description: "修道院的中心开放空间，被回廊环绕。修士们在此散步、交谈和沉思，连接各个功能区域。",
+                events: ["修士们日常活动的中心", "威廉和阿德索在此讨论案情"]
+            },
+            stable: {
+                name: "马厩与仓库",
+                type: "dormitory",
+                description: "饲养马匹和存放物资的地方，也是外来访客首先到达的区域。",
+                events: ["威廉和阿德索的马匹在此安置"]
+            },
+            garden: {
+                name: "墓地与花园",
+                type: "courtyard",
+                description: "修道院的墓地，安葬历代修士。周围有草药园，塞维里努斯常在此采集药材。",
+                events: ["死者被安葬于此"]
+            },
+            library_upper: {
+                name: "藏书阁上层",
+                type: "library",
+                description: "图书馆的上层区域，收藏着更为珍贵的典籍，包括神学、哲学、历史和神秘学著作。书架排列如迷宫，只有图书管理员知道每本书的确切位置。",
+                events: ["珍本和禁书收藏于此", "韦南修斯曾试图进入此层"]
+            },
+            finis: {
+                name: "非洲之终（密室）",
+                type: "library",
+                description: "图书馆最深处隐藏的密室，只有通过复杂的密码和机关才能到达。这里藏着亚里士多德《诗学》第二卷的唯一抄本——论喜剧的著作。豪尔赫四十年来守护此地，在书页上涂毒杀害所有接触者。",
+                events: ["豪尔赫守护禁书四十余年", "真相揭露之地", "豪尔赫自食毒页引发大火"]
+            },
+            storage1: {
+                name: "地下储藏室A",
+                type: "dormitory",
+                description: "修道院地下储藏室，存放着古老的文献和物资。潮湿阴暗，鲜有人至。",
+                events: ["古老文献存放地"]
+            },
+            storage2: {
+                name: "地下储藏室B",
+                type: "dormitory",
+                description: "另一处地下储藏室，与储藏室A通过秘密通道相连。",
+                events: ["物资存放地"]
+            }
+        };
+
+        // 点击房间显示信息
+        document.querySelectorAll('.room-path').forEach(room => {
+            room.addEventListener('click', function() {
+                const roomId = this.getAttribute('data-room');
+                if (roomData[roomId]) {
+                    showInfo(roomData[roomId]);
+                }
+            });
+
+            room.addEventListener('mouseenter', function(e) {
+                const roomId = this.getAttribute('data-room');
+                if (roomData[roomId]) {
+                    showTooltip(e, roomData[roomId].name);
+                }
+            });
+
+            room.addEventListener('mouseleave', hideTooltip);
+        });
+
+        // 图例点击
+        document.querySelectorAll('.legend-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const roomId = this.getAttribute('data-room');
+                if (roomData[roomId]) {
+                    showInfo(roomData[roomId]);
+                }
+            });
+        });
+
+        function showInfo(data) {
+            const panel = document.getElementById('info-panel');
+            const content = document.getElementById('panel-content');
+            
+            const typeNames = {
+                library: "图书馆区域",
+                church: "宗教场所",
+                kitchen: "餐饮区域",
+                infirmary: "医疗区域",
+                dormitory: "居住区域",
+                courtyard: "公共空间"
+            };
+
+            let eventsHtml = '';
+            if (data.events && data.events.length > 0) {
+                eventsHtml = `
+                    <div class="events">
+                        <h4>相关事件</h4>
+                        ${data.events.map(e => `<div class="event-item">• ${e}</div>`).join('')}
+                    </div>
+                `;
+            }
+
+            content.innerHTML = `
+                <span class="location-type">${typeNames[data.type] || '其他区域'}</span>
+                <h2>${data.name}</h2>
+                <p>${data.description}</p>
+                ${eventsHtml}
+            `;
+
+            panel.classList.add('visible');
+        }
+
+        function closePanel() {
+            document.getElementById('info-panel').classList.remove('visible');
+        }
+
+        function showTooltip(e, text) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.textContent = text;
+            tooltip.style.left = (e.pageX + 10) + 'px';
+            tooltip.style.top = (e.pageY - 30) + 'px';
+            tooltip.classList.add('visible');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('visible');
+        }
+
+        // 楼层数据
+        const floorData = {
+            main: {
+                name: "主层平面图",
+                description: "修道院的主要活动层，包含图书馆、教堂、餐厅、宿舍等核心区域",
+                svg: document.querySelector('.floor-plan-container svg').innerHTML
+            },
+            library: {
+                name: "图书馆上层（藏书阁）",
+                description: "图书馆的上层区域，收藏着更为珍贵的典籍和神秘学著作",
+                svg: `
+            <!-- 悬崖/深渊（北侧） -->
+            <rect x="0" y="0" width="800" height="100" fill="#4a4a4a" opacity="0.3"/>
+            <text x="400" y="50" class="room-label" fill="#666" font-size="14">悬崖 · 深渊</text>
+
+            <!-- 图书馆上层外轮廓 -->
+            <rect x="150" y="100" width="500" height="400" fill="none" stroke="#2c2416" stroke-width="4"/>
+
+            <!-- 藏书阁主体 -->
+            <rect class="room-path" data-room="library_upper" fill="#6b1825" 
+                x="180" y="130" width="440" height="340" stroke="#2c2416" stroke-width="2"/>
+            <text x="400" y="300" class="room-label" fill="#f5f0e1">藏书阁上层</text>
+
+            <!-- 书架区域 -->
+            <rect x="200" y="150" width="80" height="300" fill="#4a0f18" stroke="#2c2416" stroke-width="1"/>
+            <rect x="300" y="150" width="80" height="300" fill="#4a0f18" stroke="#2c2416" stroke-width="1"/>
+            <rect x="420" y="150" width="80" height="300" fill="#4a0f18" stroke="#2c2416" stroke-width="1"/>
+            <rect x="520" y="150" width="80" height="300" fill="#4a0f18" stroke="#2c2416" stroke-width="1"/>
+
+            <text x="240" y="310" class="room-label small" fill="#d4c4a8">神学</text>
+            <text x="340" y="310" class="room-label small" fill="#d4c4a8">哲学</text>
+            <text x="460" y="310" class="room-label small" fill="#d4c4a8">历史</text>
+            <text x="560" y="310" class="room-label small" fill="#d4c4a8">神秘学</text>
+
+            <!-- 中央阅读区 -->
+            <rect x="390" y="200" width="20" height="200" fill="#5c1820" stroke="#2c2416" stroke-width="1"/>
+            <text x="400" y="310" class="room-label small" fill="#f5f0e1" transform="rotate(-90,400,310)">通道</text>
+
+            <!-- 通往塔楼的门 -->
+            <rect x="380" y="110" width="40" height="10" fill="none" stroke="#2c2416" stroke-width="2"/>
+            <text x="400" y="105" class="room-label small">通往塔楼</text>
+
+            <!-- 北 -->
+            <text x="400" y="85" class="room-label" font-size="12">N</text>
+            <line x1="400" y1="90" x2="400" y2="100" stroke="#2c2416" stroke-width="2"/>
+
+            <!-- 图例说明 -->
+            <text x="700" y="550" class="room-label small" text-anchor="end">藏书阁：珍本与禁书收藏地</text>
+                `
+            },
+            underground: {
+                name: "地下（密室与通道）",
+                description: "修道院地下复杂的密室系统和秘密通道，包括传说中的'非洲之终'",
+                svg: `
+            <!-- 地下空间外轮廓 -->
+            <rect x="100" y="50" width="600" height="600" fill="#1a1a1a" stroke="#4a4a4a" stroke-width="2"/>
+
+            <!-- 主通道 -->
+            <rect x="350" y="50" width="100" height="600" fill="#2a2a2a" stroke="#3a3a3a" stroke-width="1"/>
+            <text x="400" y="350" class="room-label" fill="#666">主通道</text>
+
+            <!-- 密室 - 非洲之终 -->
+            <circle class="room-path" data-room="finis" cx="400" cy="200" r="60" 
+                fill="#3d1a1f" stroke="#8b2635" stroke-width="3"/>
+            <text x="400" y="195" class="room-label" fill="#c9a227" font-size="10">非洲之终</text>
+            <text x="400" y="215" class="room-label small" fill="#c9a227">（禁书密室）</text>
+
+            <!-- 地下储藏室 -->
+            <rect class="room-path" data-room="storage1" x="150" y="150" width="120" height="100" 
+                fill="#2a2520" stroke="#4a4a4a" stroke-width="1"/>
+            <text x="210" y="205" class="room-label small" fill="#888">储藏室A</text>
+
+            <rect class="room-path" data-room="storage2" x="530" y="150" width="120" height="100" 
+                fill="#2a2520" stroke="#4a4a4a" stroke-width="1"/>
+            <text x="590" y="205" class="room-label small" fill="#888">储藏室B</text>
+
+            <!-- 秘密通道 -->
+            <path d="M 150 400 Q 250 450 350 400" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-dasharray="10,5"/>
+            <path d="M 450 400 Q 550 450 650 400" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-dasharray="10,5"/>
+            <text x="250" y="440" class="room-label small" fill="#666">秘密通道</text>
+            <text x="550" y="440" class="room-label small" fill="#666">秘密通道</text>
+
+            <!-- 地下水源 -->
+            <ellipse cx="400" cy="500" rx="80" ry="40" fill="#1a2a3a" stroke="#2a3a4a" stroke-width="1"/>
+            <text x="400" y="505" class="room-label small" fill="#6b8e9f">地下水源</text>
+
+            <!-- 通风口 -->
+            <circle cx="200" cy="300" r="15" fill="#3a3a3a" stroke="#4a4a4a" stroke-width="1"/>
+            <circle cx="600" cy="300" r="15" fill="#3a3a3a" stroke="#4a4a4a" stroke-width="1"/>
+            <text x="200" y="335" class="room-label small" fill="#666">通风口</text>
+            <text x="600" y="335" class="room-label small" fill="#666">通风口</text>
+
+            <!-- 楼梯（通往主层） -->
+            <rect x="375" y="580" width="50" height="20" fill="#3a3a3a" stroke="#4a4a4a" stroke-width="2"/>
+            <text x="400" y="595" class="room-label small" fill="#888">↑通往主层</text>
+
+            <!-- 图例说明 -->
+            <text x="700" y="650" class="room-label small" text-anchor="end" fill="#666">地下：密室、通道与秘密</text>
+                `
+            }
+        };
+
+        let currentFloor = 'main';
+
+        // 楼层按钮点击事件
+        document.querySelectorAll('.floor-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const floor = this.getAttribute('data-floor');
+                switchFloor(floor);
+            });
+        });
+
+        function switchFloor(floor) {
+            if (floor === currentFloor) return;
+            
+            currentFloor = floor;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.floor-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-floor') === floor) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // 切换SVG内容
+            const svg = document.querySelector('.floor-plan-container svg');
+            const container = document.querySelector('.floor-plan-container');
+            
+            // 淡出效果
+            container.style.transition = 'opacity 0.3s';
+            container.style.opacity = '0.3';
+            
+            setTimeout(() => {
+                svg.innerHTML = floorData[floor].svg;
+                
+                // 重新绑定房间点击事件
+                bindRoomEvents();
+                
+                // 淡入效果
+                container.style.opacity = '1';
+                
+                // 显示楼层信息
+                showFloorInfo(floorData[floor]);
+            }, 300);
+        }
+
+        function showFloorInfo(data) {
+            const panel = document.getElementById('info-panel');
+            const content = document.getElementById('panel-content');
+            
+            content.innerHTML = `
+                <span class="location-type">楼层信息</span>
+                <h2>${data.name}</h2>
+                <p>${data.description}</p>
+            `;
+            
+            panel.classList.add('visible');
+        }
+
+        function bindRoomEvents() {
+            document.querySelectorAll('.room-path').forEach(room => {
+                room.addEventListener('click', function() {
+                    const roomId = this.getAttribute('data-room');
+                    if (roomData[roomId]) {
+                        showInfo(roomData[roomId]);
+                    }
+                });
+
+                room.addEventListener('mouseenter', function(e) {
+                    const roomId = this.getAttribute('data-room');
+                    if (roomData[roomId]) {
+                        showTooltip(e, roomData[roomId].name);
+                    }
+                });
+
+                room.addEventListener('mouseleave', hideTooltip);
+            });
+        }
+    </script>
+</body>
+</html>

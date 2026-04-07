@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>故事大纲知识图谱</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --bg-light: #16213e;
+            --accent: #e94560;
+            --accent-dark: #c73e54;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --text: #eaeaea;
+            --text-dim: #a0a0a0;
+            --character: #e94560;
+            --plot: #00d9ff;
+            --theme: #ffd700;
+            --arc: #9d4edd;
+            --conflict: #ff6b35;
+            --setting: #2ecc71;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 星空背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 160px 120px, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1px 1px at 230px 80px, rgba(255,255,255,0.3), transparent),
+                radial-gradient(2px 2px at 300px 150px, rgba(255,255,255,0.2), transparent);
+            background-size: 350px 200px;
+            pointer-events: none;
+            z-index: 1;
+            animation: twinkle 5s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* 标题区域 */
+        .header {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 20;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .header .subtitle {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        /* 控制面板 */
+        .controls {
+            position: fixed;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-group {
+            background: rgba(22, 33, 62, 0.9);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 170px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-group h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .filter-btn {
+            display: block;
+            width: 100%;
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text);
+            font-family: 'Crimson Text', serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            border-radius: 4px;
+        }
+
+        .filter-btn:hover {
+            background: rgba(233, 69, 96, 0.2);
+            border-color: var(--accent);
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .filter-btn.character { border-left: 3px solid var(--character); }
+        .filter-btn.plot { border-left: 3px solid var(--plot); }
+        .filter-btn.theme { border-left: 3px solid var(--theme); }
+        .filter-btn.arc { border-left: 3px solid var(--arc); }
+        .filter-btn.conflict { border-left: 3px solid var(--conflict); }
+        .filter-btn.setting { border-left: 3px solid var(--setting); }
+
+        /* 搜索框 */
+        .search-box {
+            position: fixed;
+            right: 25px;
+            top: 90px;
+            z-index: 20;
+        }
+
+        .search-box input {
+            width: 240px;
+            padding: 12px 18px;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            background: rgba(22, 33, 62, 0.9);
+            color: var(--text);
+            font-family: 'Crimson Text', serif;
+            font-size: 0.95rem;
+            outline: none;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.2);
+        }
+
+        /* 信息面板 */
+        .info-panel {
+            position: fixed;
+            right: 25px;
+            top: 150px;
+            width: 320px;
+            max-height: calc(100vh - 180px);
+            background: rgba(22, 33, 62, 0.95);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            padding: 25px;
+            z-index: 20;
+            overflow-y: auto;
+            display: none;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-panel.visible {
+            display: block;
+        }
+
+        .info-panel h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: var(--gold);
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-panel .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+            font-family: 'Cinzel', serif;
+            border-radius: 3px;
+        }
+
+        .info-panel .type-badge.character { background: var(--character); color: white; }
+        .info-panel .type-badge.plot { background: var(--plot); color: var(--bg); }
+        .info-panel .type-badge.theme { background: var(--theme); color: var(--bg); }
+        .info-panel .type-badge.arc { background: var(--arc); color: white; }
+        .info-panel .type-badge.conflict { background: var(--conflict); color: white; }
+        .info-panel .type-badge.setting { background: var(--setting); color: var(--bg); }
+
+        .info-panel p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            margin-bottom: 18px;
+            text-align: justify;
+            color: var(--text-dim);
+        }
+
+        .info-panel .meta-info {
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .info-panel .meta-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .info-panel .meta-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-panel .meta-label {
+            color: var(--text-dim);
+        }
+
+        .info-panel .meta-value {
+            color: var(--text);
+        }
+
+        .info-panel .connections {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-panel .connections h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .info-panel .connection-item {
+            padding: 8px 0;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-panel .connection-item:hover {
+            color: var(--accent);
+        }
+
+        .info-panel .connection-item .relation {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        .close-panel {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-dim);
+            transition: color 0.2s;
+        }
+
+        .close-panel:hover {
+            color: var(--accent);
+        }
+
+        /* 图例 */
+        .legend {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            z-index: 20;
+            background: rgba(22, 33, 62, 0.9);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .legend h4 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 7px 0;
+            font-size: 0.85rem;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.character { background: var(--character); }
+        .legend-dot.plot { background: var(--plot); }
+        .legend-dot.theme { background: var(--theme); }
+        .legend-dot.arc { background: var(--arc); }
+        .legend-dot.conflict { background: var(--conflict); }
+        .legend-dot.setting { background: var(--setting); }
+
+        /* 图谱容器 */
+        #graph-container {
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
+        }
+
+        #graph-container:active {
+            cursor: grabbing;
+        }
+
+        /* SVG 样式 */
+        .node circle {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .node:hover circle {
+            filter: drop-shadow(0 0 12px currentColor);
+        }
+
+        .node text {
+            font-family: 'Crimson Text', serif;
+            font-size: 12px;
+            fill: var(--text);
+            pointer-events: none;
+            text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg);
+        }
+
+        .link {
+            stroke-opacity: 0.3;
+            transition: all 0.3s ease;
+        }
+
+        .link.highlighted {
+            stroke-opacity: 0.9;
+            stroke-width: 2.5px;
+        }
+
+        .link-label {
+            font-family: 'Crimson Text', serif;
+            font-size: 10px;
+            fill: var(--text-dim);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg);
+        }
+
+        .link-label.visible {
+            opacity: 1;
+        }
+
+        /* 工具提示 */
+        .tooltip {
+            position: absolute;
+            padding: 12px 16px;
+            background: rgba(22, 33, 62, 0.95);
+            color: var(--text);
+            font-size: 0.85rem;
+            border-radius: 6px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+            max-width: 280px;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .tooltip.visible {
+            opacity: 1;
+        }
+
+        .tooltip strong {
+            color: var(--gold);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* 缩放控制 */
+        .zoom-controls {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .zoom-btn {
+            width: 42px;
+            height: 42px;
+            background: rgba(22, 33, 62, 0.9);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            color: var(--text);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+        }
+
+        .zoom-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            gap: 10px;
+        }
+
+        .toolbar-btn {
+            padding: 10px 20px;
+            background: rgba(22, 33, 62, 0.9);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            color: var(--text);
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+        }
+
+        .toolbar-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .toolbar-btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .toolbar-btn.primary:hover {
+            background: var(--accent-dark);
+        }
+
+        /* 编辑模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-light);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text);
+            font-family: 'Crimson Text', serif;
+            font-size: 0.95rem;
+            border-radius: 4px;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .form-actions .save-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .form-actions .save-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        .form-actions .cancel-btn {
+            background: rgba(255,255,255,0.1);
+            color: var(--text);
+        }
+
+        .form-actions .cancel-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .controls {
+                left: 10px;
+                top: auto;
+                bottom: 80px;
+                transform: none;
+            }
+
+            .info-panel {
+                right: 10px;
+                width: calc(100vw - 20px);
+                max-height: 40vh;
+            }
+
+            .search-box {
+                right: 10px;
+                top: 80px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 标题 -->
+    <div class="header">
+        <h1>Story Outline Graph</h1>
+        <div class="subtitle">故事大纲知识图谱</div>
+    </div>
+
+    <!-- 控制面板 -->
+    <div class="controls">
+        <div class="control-group">
+            <h3>显示筛选</h3>
+            <button class="filter-btn character active" data-type="character">角色人物</button>
+            <button class="filter-btn plot active" data-type="plot">情节点</button>
+            <button class="filter-btn theme active" data-type="theme">主题</button>
+            <button class="filter-btn arc active" data-type="arc">角色弧线</button>
+            <button class="filter-btn conflict active" data-type="conflict">冲突</button>
+            <button class="filter-btn setting active" data-type="setting">场景设定</button>
+        </div>
+    </div>
+
+    <!-- 搜索框 -->
+    <div class="search-box">
+        <input type="text" id="search-input" placeholder="搜索故事元素...">
+    </div>
+
+    <!-- 信息面板 -->
+    <div class="info-panel" id="info-panel">
+        <button class="close-panel" onclick="closePanel()">&times;</button>
+        <div id="panel-content"></div>
+    </div>
+
+    <!-- 图例 -->
+    <div class="legend">
+        <h4>图例</h4>
+        <div class="legend-item">
+            <div class="legend-dot character"></div>
+            <span>角色人物</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot plot"></div>
+            <span>情节点</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot theme"></div>
+            <span>主题</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot arc"></div>
+            <span>角色弧线</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot conflict"></div>
+            <span>冲突</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot setting"></div>
+            <span>场景设定</span>
+        </div>
+    </div>
+
+    <!-- 缩放控制 -->
+    <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomIn()">+</button>
+        <button class="zoom-btn" onclick="zoomOut()">-</button>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="toolbar">
+        <button class="toolbar-btn" onclick="resetGraph()">重置视图</button>
+        <button class="toolbar-btn primary" onclick="openAddNodeModal()">添加节点</button>
+        <button class="toolbar-btn" onclick="exportData()">导出数据</button>
+    </div>
+
+    <!-- 工具提示 -->
+    <div class="tooltip" id="tooltip"></div>
+
+    <!-- 图谱容器 -->
+    <div id="graph-container"></div>
+
+    <!-- 添加节点模态框 -->
+    <div class="modal" id="add-node-modal">
+        <div class="modal-content">
+            <h2>添加故事元素</h2>
+            <div class="form-group">
+                <label>名称</label>
+                <input type="text" id="new-node-name" placeholder="输入名称...">
+            </div>
+            <div class="form-group">
+                <label>类型</label>
+                <select id="new-node-type">
+                    <option value="character">角色人物</option>
+                    <option value="plot">情节点</option>
+                    <option value="theme">主题</option>
+                    <option value="arc">角色弧线</option>
+                    <option value="conflict">冲突</option>
+                    <option value="setting">场景设定</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>描述</label>
+                <textarea id="new-node-desc" placeholder="输入描述..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>重要性 (1-5)</label>
+                <input type="number" id="new-node-importance" min="1" max="5" value="3">
+            </div>
+            <div class="form-actions">
+                <button class="save-btn" onclick="addNode()">添加</button>
+                <button class="cancel-btn" onclick="closeModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 《玫瑰的名字》故事数据
+        let graphData = {
+            nodes: [
+                // 主要人物
+                { id: "william", name: "威廉·巴斯克维尔", type: "character", description: "英国方济各会修士，50岁左右，曾任宗教裁判官，后退出。牛津教育背景，精通逻辑推理和自然科学，信仰理性与观察。作为侦探，他运用演绎法调查修道院连环死亡案，但最终意识到理性有其局限。象征着中世纪向文艺复兴过渡时期的理性精神", importance: 5 },
+                { id: "adso", name: "阿德索·梅尔克", type: "character", description: "18岁德国本笃会 novice，故事的叙述者。威廉的学徒和仆人，带着年轻人的好奇和困惑观察一切。在故事中经历了知识、爱情（村女）和信仰的冲击，老年时写下这段回忆。代表着成长中的心灵和对真理的渴望", importance: 5 },
+                { id: "jorge", name: "豪尔赫·德·布尔戈斯", type: "character", description: "修道院最年长的盲眼修士，约80岁，通晓各种古老语言。真正的凶手，四十余年来守护图书馆并毒害接触禁书者。他恐惧笑声和喜剧的力量，认为亚里士多德关于喜剧的论述会动摇信仰。象征着极端正统和知识垄断的恐怖", importance: 5 },
+                { id: "abbot", name: "阿博·福萨诺瓦", type: "character", description: "修道院方丈，60岁左右，关心修道院声誉胜过真相。在教皇与皇帝的政治斗争中试图保持中立，但最终失败。代表着体制内的妥协和权力的软弱", importance: 4 },
+                { id: "malachi", name: "马拉希·德·赫林", type: "character", description: "修道院图书管理员，50岁左右，被豪尔赫操控的执行者。知晓图书馆的秘密但无法反抗，最终也死于毒药。象征着被权力腐蚀的从属者", importance: 4 },
+                { id: "berengar", name: "贝伦加·德·阿尔杜因", type: "character", description: "助理图书管理员，35岁左右，野心勃勃，利用阿德尔莫的感情获取信息。第三日被发现溺亡于浴缸。代表着欲望的牺牲品", importance: 3 },
+                { id: "severinus", name: "塞维里努斯·德·萨克森", type: "character", description: "草药师、医务室负责人，60岁左右，掌握致命草药知识，热爱自然科学。第五日被发现死于自己的实验室。他是修道院中最接近现代科学精神的人，象征着被压抑的自然理性", importance: 3 },
+                { id: "adelmo", name: "阿德尔莫·德·奥特朗托", type: "character", description: "年轻画家，25岁左右，负责绘制手抄本插图。因恐惧告解内容泄露而精神崩溃，第一日从塔上坠落身亡。他的死亡开启了连环悲剧，象征着纯真在阴谋中的毁灭", importance: 3 },
+                { id: "venantius", name: "韦南修斯·德·萨洛韦", type: "character", description: "翻译员，30岁左右，希腊文和阿拉伯文专家，对知识充满渴望。第二日被发现死于猪血桶中。代表着对知识的无节制追求带来的危险", importance: 3 },
+                { id: "bernard", name: "贝尔纳·居伊", type: "character", description: "教皇派来的宗教裁判官，70岁左右，冷酷无情，擅长用酷刑获取口供。代表着宗教极端主义和制度化的暴力", importance: 3 },
+                { id: "girl", name: "村女（无名的她）", type: "character", description: "山下村庄的农家女，17岁左右，被指控为巫女。与阿德索相遇并产生感情，代表着被教会压制的自然生命力、女性力量和民间智慧。她的'异教'特质与修道院的禁欲形成对比", importance: 3 },
+                { id: "remigio", name: "雷米焦·达·瓦罗纳", type: "character", description: "修道院食品管理员，40岁左右，曾是异端分子，隐藏着对教会的仇恨。被贝尔纳屈打成招。代表着被体制边缘化的反抗者", importance: 2 },
+                { id: "michele", name: "米凯莱·达·切塞纳", type: "character", description: "方济各会代表，参与关于贫穷的神学辩论。代表着教会内部的改革力量", importance: 2 },
+                { id: "ubertino", name: "乌贝蒂诺·达·卡萨莱", type: "character", description: "方济各会神秘主义者，威廉的老友，对异端有敏锐直觉。代表着神秘主义传统", importance: 2 },
+
+                // 情节点 - 第一幕（第一日至第二日）
+                { id: "arrival", name: "抵达修道院", type: "plot", description: "1327年11月，威廉与阿德索抵达意大利北部某修道院，准备参加关于贫穷的神学辩论。阿博院长委托威廉调查阿德尔莫的死亡，同时要求保密以维护修道院声誉。威廉接受挑战，标志着侦探故事的开始", importance: 4 },
+                { id: "death1", name: "阿德尔莫坠亡", type: "plot", description: "第一日黎明，年轻画家阿德尔莫从悬崖边的塔楼坠落身亡。表面看是自杀，但威廉发现疑点：尸体位置、脚印方向、以及死者生前的异常行为。这是连环死亡的第一环，也是整个故事的诱发事件", importance: 4 },
+                { id: "death2", name: "韦南修斯溺毙", type: "plot", description: "第二日，翻译员韦南修斯被发现溺死在猪血桶中。两起死亡明显有关联，威廉意识到这是一起连环谋杀。韦南修斯死前正在翻译希腊文手稿，这成为重要线索", importance: 4 },
+                { id: "library_clue", name: "图书馆迷宫", type: "plot", description: "威廉发现图书馆是按宇宙地图设计的迷宫，只有图书管理员知道完整路径。阿德索在塔楼发现神秘光芒和奇怪声音，暗示图书馆深处藏着秘密。这是第一情节点——主角正式进入危险的核心地带", importance: 5 },
+
+                // 情节点 - 第二幕（第三日至第五日）
+                { id: "death3", name: "贝伦加溺亡", type: "plot", description: "第三日，助理图书管理员贝伦加失踪后被发现溺死在浴缸中。威廉发现他与阿德尔莫、韦南修斯都有联系，且都涉及一本神秘书籍。线索开始指向图书馆的禁书", importance: 4 },
+                { id: "manuscript", name: "希腊文手稿", type: "plot", description: "第四日，威廉发现韦南修斯留下的希腊文手稿残片，破译出'非洲之终'的线索。这是关于亚里士多德《诗学》第二卷（论喜剧）的线索，也是解开谜题的关键", importance: 4 },
+                { id: "debate", name: "神学辩论", type: "plot", description: "第五日，关于'基督是否拥有财产'的神学辩论展开。教皇代表与皇帝代表针锋相对，贝尔纳·居伊的到场带来恐怖气氛。这场辩论揭示了更大的政治背景，也是中点——虚假胜利的表象下暗流涌动", importance: 4 },
+                { id: "death4", name: "塞维里努斯被杀", type: "plot", description: "第五日晚，草药师塞维里努斯在自己的实验室被杀，现场有翻动痕迹。他死前发现了毒药来源，试图警告威廉。这是'坏人逼近'的转折点，凶手开始针对调查者", importance: 4 },
+                { id: "torture", name: "雷米焦受刑", type: "plot", description: "贝尔纳对雷米焦施用酷刑，逼他承认是异端凶手。雷米焦屈打成招，但威廉知道真凶另有其人。这一幕展示了宗教裁判的恐怖，也是主角的挫折时刻", importance: 3 },
+
+                // 情节点 - 第三幕（第六日至第七日）
+                { id: "death5", name: "马拉希中毒", type: "plot", description: "第六日，图书管理员马拉希在教堂中突然中毒身亡，死前手指图书馆方向。这是'一无所有'的时刻——关键证人死亡，图书馆的秘密似乎要永远埋藏", importance: 4 },
+                { id: "revelation", name: "真相揭露", type: "plot", description: "第七日，威廉终于解开所有谜题：凶手是豪尔赫，动机是保护亚里士多德关于喜剧的禁书，方法是在书页上涂毒。豪尔赫自曝后吞下毒页，打翻油灯引发大火。这是高潮——理性推理最终战胜了阴谋", importance: 5 },
+                { id: "fire", name: "图书馆大火", type: "plot", description: "豪尔赫引发的火灾吞噬了整个图书馆和修道院。威廉和阿德索逃生，但无数珍贵典籍化为灰烬。这是结局——知识的双刃剑：既能启迪也能毁灭，中世纪的终结也在这场火中象征性地完成", importance: 5 },
+
+                // 主题
+                { id: "theme_laughter", name: "笑声与喜剧", type: "theme", description: "核心主题：豪尔赫恐惧亚里士多德《诗学》第二卷（论喜剧），认为笑声会动摇教会权威。埃科通过这一设定探讨了'笑'的颠覆性力量——它解构神圣、打破等级、释放人性。主题表达：对绝对严肃的权力而言，笑声是最危险的武器，因为它让人不再恐惧", importance: 5 },
+                { id: "theme_knowledge", name: "知识的双重性", type: "theme", description: "核心主题：知识既是启蒙之光也是毁灭之火。图书馆收藏着人类智慧的结晶，但也成为死亡陷阱；亚里士多德的哲学可以启迪心智，也可以被用来杀人。主题表达：知识本身是中性的，危险在于人如何使用它——开放还是垄断，分享还是隐藏", importance: 5 },
+                { id: "theme_interpretation", name: "诠释与过度诠释", type: "theme", description: "核心主题：埃科本人的诠释学理论体现。威廉通过符号和线索推理真相，但也有错误（如最初怀疑雷米焦）。小说质疑了'唯一正确诠释'的可能性，同时警告过度诠释的危险。主题表达：诠释是开放的，但必须基于文本和历史语境，否则就会沦为妄想", importance: 4 },
+                { id: "theme_reason", name: "理性与信仰", type: "theme", description: "核心主题：威廉代表新兴的理性精神，豪尔赫代表固守的信仰正统。两者的冲突是中世纪向文艺复兴过渡的缩影。但小说也展示了理性的局限——威廉推理正确但未能阻止悲剧。主题表达：理性不是万能的，但没有理性的信仰是盲目的", importance: 4 },
+                { id: "theme_power", name: "权力的腐败", type: "theme", description: "核心主题：从修道院的等级制度到教皇与皇帝的政治斗争，权力如何腐蚀人心。阿博关心声誉胜过真相，贝尔纳用酷刑维护'正义'，豪尔赫以保护信仰之名杀人。主题表达：权力倾向于自我保存，为此不惜牺牲真理和正义", importance: 4 },
+                { id: "theme_apocalypse", name: "启示与终结", type: "theme", description: "核心主题：故事发生在1327年，黑死病即将到来，中世纪文明即将终结。图书馆的火灾象征着旧时代的毁灭，但也暗示新生的可能。主题表达：一切秩序终将瓦解，但在废墟中可能诞生新的思想", importance: 3 },
+
+                // 角色弧线
+                { id: "arc_william", name: "威廉的理性之旅", type: "arc", description: "威廉从自信满满的理性主义者，经历推理正确但无法阻止悲剧的挫折，最终接受理性的局限。他的弧线是从'知道'到'知道不知道'的转变", importance: 5 },
+                { id: "arc_adso", name: "阿德索的成长", type: "arc", description: "阿德索从懵懂少年，经历知识、爱情和死亡的洗礼，成长为能够独立思考的成年人。他的叙述本身就是成长的证明", importance: 4 },
+                { id: "arc_jorge", name: "豪尔赫的堕落", type: "arc", description: "豪尔赫从虔诚的守护者，变成以信仰之名杀人的怪物。他的弧线展示了极端正统如何演变为极端邪恶", importance: 4 },
+
+                // 冲突
+                { id: "conflict_detective", name: "侦探与凶手", type: "conflict", description: "威廉与豪尔赫的智力对决，理性推理与精心策划的谋杀之间的较量。这是小说的表层冲突", importance: 5 },
+                { id: "conflict_ideology", name: "意识形态冲突", type: "conflict", description: "方济各会与教廷关于贫穷的争论，皇帝与教皇的权力斗争，理性与信仰的对抗。这是小说的深层冲突", importance: 5 },
+                { id: "conflict_generations", name: "代际冲突", type: "conflict", description: "威廉代表新兴思想，豪尔赫代表传统守旧，阿德索代表未来的可能性。这是文明转型期的代际张力", importance: 3 },
+
+                // 场景设定
+                { id: "setting_abbey", name: "本笃会修道院", type: "setting", description: "位于意大利北部群山中的修道院，建于11世纪，是政治、宗教和学术的中心。高耸的石墙、幽暗的回廊、庄严的教堂，构成封闭压抑的空间。1327年，这里正在举行关于贫穷的神学辩论，也是连环谋杀的发生地。象征着中世纪教会的权力与神秘", importance: 5 },
+                { id: "setting_library", name: "迷宫图书馆", type: "setting", description: "修道院的核心建筑，一座按宇宙地图设计的巨大迷宫。藏书涵盖各学科，包括许多禁书。只有图书管理员掌握完整路径，进入者可能永远迷失。图书馆象征着知识的复杂性和危险性——既是智慧的宝库也是死亡的陷阱", importance: 5 },
+                { id: "setting_finis", name: "非洲之终", type: "setting", description: "图书馆最深处隐藏的密室，只有通过复杂的密码和机关才能到达。这里藏着亚里士多德《诗学》第二卷的唯一抄本。'非洲之终'既是地理上的终点，也是知识探索的终极目标，象征着被压抑的真理", importance: 5 },
+                { id: "setting_tower", name: "悬崖塔楼", type: "setting", description: "图书馆的最高点，俯瞰悬崖和深渊。阿德尔莫从这里坠落，阿德索在这里看到神秘光芒。塔楼连接天地，是神秘体验的发生地，也是死亡的发生地。象征着接近真理的危险", importance: 3 },
+                { id: "setting_kitchen", name: "修道院厨房", type: "setting", description: "韦南修斯尸体被发现的地方，充满猪血和内脏的恐怖场景。厨房本应是滋养生命的地方，却成为死亡的舞台。象征着日常生活的突然断裂", importance: 3 },
+                { id: "setting_infirmary", name: "医务室与实验室", type: "setting", description: "塞维里努斯工作的地方，摆满了草药、瓶罐和实验器具。这里既有救人的药物也有杀人的毒药，是自然科学在中世纪教会中的藏身之处。象征着被压制的理性精神", importance: 3 },
+                { id: "setting_church", name: "修道院教堂", type: "setting", description: "宗教生活的中心，神学辩论的举行地，马拉希中毒身亡的地方。神圣与暴力在这里交织，象征着宗教制度的双重性", importance: 3 }
+            ],
+            links: [
+                // 核心侦探搭档
+                { source: "william", target: "adso", label: "师徒/叙述者" },
+                { source: "william", target: "jorge", label: "侦探vs凶手" },
+                { source: "william", target: "abbot", label: "受委托调查" },
+
+                // 豪尔赫的操控网络
+                { source: "jorge", target: "malachi", label: "操控" },
+                { source: "jorge", target: "berengar", label: "利用" },
+                { source: "jorge", target: "adelmo", label: "恐吓" },
+                { source: "jorge", target: "venantius", label: "毒杀" },
+
+                // 受害者关联
+                { source: "adelmo", target: "berengar", label: "被利用" },
+                { source: "berengar", target: "venantius", label: "传递信息" },
+                { source: "venantius", target: "severinus", label: "求助" },
+                { source: "severinus", target: "malachi", label: "怀疑" },
+
+                // 外部势力
+                { source: "bernard", target: "remigio", label: "审讯" },
+                { source: "bernard", target: "abbot", label: "施压" },
+                { source: "michele", target: "ubertino", label: "同宗" },
+                { source: "ubertino", target: "william", label: "老友" },
+
+                // 阿德索的情感线
+                { source: "adso", target: "girl", label: "爱慕/启蒙" },
+                { source: "girl", target: "remigio", label: "同村" },
+
+                // 威廉与情节点
+                { source: "william", target: "arrival", label: "抵达" },
+                { source: "william", target: "death1", label: "调查" },
+                { source: "william", target: "death2", label: "推理" },
+                { source: "william", target: "library_clue", label: "发现" },
+                { source: "william", target: "death3", label: "追踪" },
+                { source: "william", target: "manuscript", label: "破译" },
+                { source: "william", target: "debate", label: "参与" },
+                { source: "william", target: "death4", label: "见证" },
+                { source: "william", target: "death5", label: "受挫" },
+                { source: "william", target: "revelation", label: "揭露" },
+                { source: "william", target: "fire", label: "逃生" },
+
+                // 凶手与情节点
+                { source: "jorge", target: "death1", label: "谋杀" },
+                { source: "jorge", target: "death2", label: "毒杀" },
+                { source: "jorge", target: "death3", label: "溺毙" },
+                { source: "jorge", target: "death4", label: "杀害" },
+                { source: "jorge", target: "death5", label: "灭口" },
+                { source: "jorge", target: "revelation", label: "自曝" },
+                { source: "jorge", target: "fire", label: "引发" },
+
+                // 角色弧线
+                { source: "william", target: "arc_william", label: "经历" },
+                { source: "adso", target: "arc_adso", label: "成长" },
+                { source: "jorge", target: "arc_jorge", label: "堕落" },
+
+                // 主题关联
+                { source: "theme_laughter", target: "jorge", label: "恐惧" },
+                { source: "theme_laughter", target: "revelation", label: "揭示" },
+                { source: "theme_knowledge", target: "setting_library", label: "象征" },
+                { source: "theme_knowledge", target: "jorge", label: "垄断" },
+                { source: "theme_knowledge", target: "william", label: "追求" },
+                { source: "theme_interpretation", target: "william", label: "实践" },
+                { source: "theme_interpretation", target: "manuscript", label: "对象" },
+                { source: "theme_reason", target: "william", label: "代表" },
+                { source: "theme_reason", target: "jorge", label: "对抗" },
+                { source: "theme_power", target: "bernard", label: "滥用" },
+                { source: "theme_power", target: "abbot", label: "妥协" },
+                { source: "theme_apocalypse", target: "fire", label: "象征" },
+
+                // 冲突
+                { source: "conflict_detective", target: "william", label: "参与" },
+                { source: "conflict_detective", target: "jorge", label: "对抗" },
+                { source: "conflict_ideology", target: "debate", label: "爆发于" },
+                { source: "conflict_ideology", target: "michele", label: "涉及" },
+                { source: "conflict_generations", target: "william", label: "新兴" },
+                { source: "conflict_generations", target: "jorge", target: "守旧" },
+
+                // 场景关联
+                { source: "arrival", target: "setting_abbey", label: "发生于" },
+                { source: "death1", target: "setting_tower", label: "发生于" },
+                { source: "death2", target: "setting_kitchen", label: "发生于" },
+                { source: "library_clue", target: "setting_library", label: "探索" },
+                { source: "manuscript", target: "setting_finis", label: "指向" },
+                { source: "death4", target: "setting_infirmary", label: "发生于" },
+                { source: "death5", target: "setting_church", label: "发生于" },
+                { source: "revelation", target: "setting_finis", label: "发生于" },
+                { source: "fire", target: "setting_library", label: "焚毁" },
+                { source: "fire", target: "setting_abbey", label: "吞噬" },
+
+                // 情节点顺序
+                { source: "arrival", target: "death1", label: "引发" },
+                { source: "death1", target: "death2", label: "继续" },
+                { source: "death2", target: "library_clue", label: "指向" },
+                { source: "library_clue", target: "death3", label: "深入" },
+                { source: "death3", target: "manuscript", label: "发现" },
+                { source: "manuscript", target: "debate", label: "并行" },
+                { source: "debate", target: "death4", label: "打断" },
+                { source: "death4", target: "death5", label: "升级" },
+                { source: "death5", target: "revelation", label: "揭露" },
+                { source: "revelation", target: "fire", label: "导致" }
+            ]
+        };
+
+        // 颜色配置
+        const colors = {
+            character: "#e94560",
+            plot: "#00d9ff",
+            theme: "#ffd700",
+            arc: "#9d4edd",
+            conflict: "#ff6b35",
+            setting: "#2ecc71"
+        };
+
+        // 类型名称映射
+        const typeNames = {
+            character: "角色人物",
+            plot: "情节点",
+            theme: "主题",
+            arc: "角色弧线",
+            conflict: "冲突",
+            setting: "场景设定"
+        };
+
+        // 节点大小基于重要性
+        const getNodeRadius = (d) => 10 + (d.importance || 1) * 5;
+
+        // 初始化变量
+        let svg, g, simulation, link, node, linkLabel;
+        let currentTransform = d3.zoomIdentity;
+        let activeFilters = new Set(['character', 'plot', 'theme', 'arc', 'conflict', 'setting']);
+        let selectedNode = null;
+        let nodeIdCounter = 1000;
+
+        function initGraph() {
+            const container = document.getElementById('graph-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            svg = d3.select('#graph-container')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+
+            // 添加缩放行为
+            const zoom = d3.zoom()
+                .scaleExtent([0.1, 4])
+                .on('zoom', (event) => {
+                    currentTransform = event.transform;
+                    g.attr('transform', event.transform);
+                });
+
+            svg.call(zoom);
+
+            g = svg.append('g');
+
+            // 创建力导向模拟
+            simulation = d3.forceSimulation()
+                .force('link', d3.forceLink().id(d => d.id).distance(120))
+                .force('charge', d3.forceManyBody().strength(-400))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(d => getNodeRadius(d) + 15));
+
+            renderGraph();
+        }
+
+        function renderGraph() {
+            // 过滤数据
+            const filteredNodes = graphData.nodes.filter(n => activeFilters.has(n.type));
+            const nodeIds = new Set(filteredNodes.map(n => n.id));
+            const filteredLinks = graphData.links.filter(l => {
+                const sourceId = l.source.id || l.source;
+                const targetId = l.target.id || l.target;
+                return nodeIds.has(sourceId) && nodeIds.has(targetId);
+            });
+
+            // 清除旧元素
+            g.selectAll('*').remove();
+
+            // 绘制连线
+            link = g.append('g')
+                .selectAll('line')
+                .data(filteredLinks)
+                .enter()
+                .append('line')
+                .attr('class', 'link')
+                .attr('stroke', '#5c4d3c')
+                .attr('stroke-width', 1.5);
+
+            // 连线标签
+            linkLabel = g.append('g')
+                .selectAll('text')
+                .data(filteredLinks)
+                .enter()
+                .append('text')
+                .attr('class', 'link-label')
+                .attr('text-anchor', 'middle')
+                .text(d => d.label);
+
+            // 绘制节点组
+            const nodeGroup = g.append('g')
+                .selectAll('g')
+                .data(filteredNodes)
+                .enter()
+                .append('g')
+                .attr('class', 'node')
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended));
+
+            // 节点圆圈（带发光效果）
+            nodeGroup.append('circle')
+                .attr('r', d => getNodeRadius(d))
+                .attr('fill', d => colors[d.type])
+                .attr('stroke', d => colors[d.type])
+                .attr('stroke-width', 2)
+                .attr('fill-opacity', 0.8)
+                .style('filter', d => `drop-shadow(0 0 ${d.importance * 2}px ${colors[d.type]})`);
+
+            // 节点标签
+            nodeGroup.append('text')
+                .attr('dx', d => getNodeRadius(d) + 8)
+                .attr('dy', 5)
+                .text(d => d.name);
+
+            // 节点事件
+            nodeGroup
+                .on('click', (event, d) => selectNode(d))
+                .on('mouseover', (event, d) => showTooltip(event, d))
+                .on('mouseout', hideTooltip);
+
+            node = nodeGroup;
+
+            // 更新模拟
+            simulation.nodes(filteredNodes).on('tick', ticked);
+            simulation.force('link').links(filteredLinks);
+            simulation.alpha(1).restart();
+        }
+
+        function ticked() {
+            link
+                .attr('x1', d => d.source.x)
+                .attr('y1', d => d.source.y)
+                .attr('x2', d => d.target.x)
+                .attr('y2', d => d.target.y);
+
+            linkLabel
+                .attr('x', d => (d.source.x + d.target.x) / 2)
+                .attr('y', d => (d.source.y + d.target.y) / 2);
+
+            node.attr('transform', d => `translate(${d.x},${d.y})`);
+        }
+
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+
+        // 选择节点
+        function selectNode(d) {
+            selectedNode = d;
+            
+            // 高亮相连的连线
+            link.classed('highlighted', l => l.source.id === d.id || l.target.id === d.id);
+            link.classed('highlighted', l => {
+                const sourceId = l.source.id || l.source;
+                const targetId = l.target.id || l.target;
+                return sourceId === d.id || targetId === d.id;
+            });
+            
+            linkLabel.classed('visible', l => {
+                const sourceId = l.source.id || l.source;
+                const targetId = l.target.id || l.target;
+                return sourceId === d.id || targetId === d.id;
+            });
+
+            // 显示信息面板
+            showInfoPanel(d);
+        }
+
+        // 显示信息面板
+        function showInfoPanel(d) {
+            const panel = document.getElementById('info-panel');
+            const content = document.getElementById('panel-content');
+
+            // 获取相关连接
+            const connections = graphData.links.filter(l => {
+                const sourceId = l.source.id || l.source;
+                const targetId = l.target.id || l.target;
+                return sourceId === d.id || targetId === d.id;
+            });
+
+            let connectionsHtml = '';
+            if (connections.length > 0) {
+                connectionsHtml = `
+                    <div class="connections">
+                        <h4>相关连接</h4>
+                        ${connections.map(c => {
+                            const sourceId = c.source.id || c.source;
+                            const isSource = sourceId === d.id;
+                            const otherNode = isSource ? (c.target.id ? graphData.nodes.find(n => n.id === c.target.id) : c.target) : (c.source.id ? graphData.nodes.find(n => n.id === c.source.id) : c.source);
+                            if (!otherNode) return '';
+                            return `<div class="connection-item" onclick="selectNodeById('${otherNode.id}')">
+                                ${isSource ? '→' : '←'} ${otherNode.name} <span class="relation">(${c.label})</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            content.innerHTML = `
+                <span class="type-badge ${d.type}">${typeNames[d.type]}</span>
+                <h2>${d.name}</h2>
+                <div class="meta-info">
+                    <div class="meta-item">
+                        <span class="meta-label">重要性</span>
+                        <span class="meta-value">${'★'.repeat(d.importance || 3)}${'☆'.repeat(5 - (d.importance || 3))}</span>
+                    </div>
+                </div>
+                <p>${d.description}</p>
+                ${connectionsHtml}
+            `;
+
+            panel.classList.add('visible');
+        }
+
+        function closePanel() {
+            document.getElementById('info-panel').classList.remove('visible');
+            link.classed('highlighted', false);
+            linkLabel.classed('visible', false);
+            selectedNode = null;
+        }
+
+        function selectNodeById(id) {
+            const node = graphData.nodes.find(n => n.id === id);
+            if (node) selectNode(node);
+        }
+
+        // 工具提示
+        function showTooltip(event, d) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.innerHTML = `<strong>${d.name}</strong><span style="color:#a0a0a0">${typeNames[d.type]}</span><br>${d.description.substring(0, 60)}...`;
+            tooltip.style.left = (event.pageX + 15) + 'px';
+            tooltip.style.top = (event.pageY - 10) + 'px';
+            tooltip.classList.add('visible');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('visible');
+        }
+
+        // 筛选功能
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const type = btn.dataset.type;
+                if (activeFilters.has(type)) {
+                    activeFilters.delete(type);
+                    btn.classList.remove('active');
+                } else {
+                    activeFilters.add(type);
+                    btn.classList.add('active');
+                }
+                renderGraph();
+            });
+        });
+
+        // 搜索功能
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            if (query.length < 2) {
+                node.style('opacity', 1);
+                link.style('opacity', 1);
+                return;
+            }
+
+            const matchedNodes = graphData.nodes.filter(n => 
+                n.name.toLowerCase().includes(query) ||
+                n.description.toLowerCase().includes(query)
+            );
+            const matchedIds = new Set(matchedNodes.map(n => n.id));
+
+            node.style('opacity', d => matchedIds.has(d.id) ? 1 : 0.1);
+            link.style('opacity', d => {
+                const sourceId = d.source.id || d.source;
+                const targetId = d.target.id || d.target;
+                return matchedIds.has(sourceId) && matchedIds.has(targetId) ? 1 : 0.05;
+            });
+        });
+
+        // 缩放控制
+        function zoomIn() {
+            svg.transition().call(d3.zoom().transform, 
+                currentTransform.scale(currentTransform.k * 1.3));
+        }
+
+        function zoomOut() {
+            svg.transition().call(d3.zoom().transform, 
+                currentTransform.scale(currentTransform.k / 1.3));
+        }
+
+        function resetGraph() {
+            const container = document.getElementById('graph-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            svg.transition().duration(750).call(
+                d3.zoom().transform,
+                d3.zoomIdentity
+            );
+            
+            simulation.alpha(1).restart();
+            closePanel();
+        }
+
+        // 模态框功能
+        function openAddNodeModal() {
+            document.getElementById('add-node-modal').classList.add('visible');
+        }
+
+        function closeModal() {
+            document.getElementById('add-node-modal').classList.remove('visible');
+            document.getElementById('new-node-name').value = '';
+            document.getElementById('new-node-desc').value = '';
+            document.getElementById('new-node-importance').value = '3';
+        }
+
+        function addNode() {
+            const name = document.getElementById('new-node-name').value.trim();
+            const type = document.getElementById('new-node-type').value;
+            const desc = document.getElementById('new-node-desc').value.trim();
+            const importance = parseInt(document.getElementById('new-node-importance').value);
+
+            if (!name) {
+                alert('请输入名称');
+                return;
+            }
+
+            const newNode = {
+                id: 'node_' + (++nodeIdCounter),
+                name: name,
+                type: type,
+                description: desc || '暂无描述',
+                importance: importance
+            };
+
+            graphData.nodes.push(newNode);
+            renderGraph();
+            closeModal();
+            
+            // 自动选中新节点
+            setTimeout(() => selectNode(newNode), 300);
+        }
+
+        // 导出数据
+        function exportData() {
+            const dataStr = JSON.stringify(graphData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'story-outline.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('add-node-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'add-node-modal') {
+                closeModal();
+            }
+        });
+
+        // 窗口大小调整
+        window.addEventListener('resize', () => {
+            const container = document.getElementById('graph-container');
+            svg.attr('width', container.clientWidth).attr('height', container.clientHeight);
+            simulation.force('center', d3.forceCenter(container.clientWidth / 2, container.clientHeight / 2));
+            simulation.alpha(0.3).restart();
+        });
+
+        // 初始化
+        initGraph();
+    </script>
+</body>
+</html>
