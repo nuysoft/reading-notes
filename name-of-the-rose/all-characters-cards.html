@@ -126,7 +126,7 @@
             background: var(--parchment);
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 
+            box-shadow:
                 0 20px 60px rgba(0, 0, 0, 0.5),
                 0 0 0 1px rgba(139, 38, 53, 0.2);
             transform-style: preserve-3d;
@@ -141,6 +141,40 @@
             box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
         }
 
+        /* 背景肖像 */
+        .card-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .card-background img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            filter: grayscale(30%) contrast(1.1);
+        }
+
+        .card-background::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(245, 240, 225, 0.85) 0%,
+                rgba(245, 240, 225, 0.75) 30%,
+                rgba(245, 240, 225, 0.65) 60%,
+                rgba(245, 240, 225, 0.9) 100%
+            );
+        }
+
         /* 羊皮纸纹理 */
         .identity-card::before {
             content: '';
@@ -152,6 +186,7 @@
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
             opacity: 0.04;
             pointer-events: none;
+            z-index: 1;
         }
 
         /* 装饰边框 */
@@ -187,6 +222,78 @@
             flex-direction: column;
         }
 
+        /* 顶部头像 */
+        .character-portrait-small {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+            border: 5px solid var(--gold);
+            position: relative;
+            background: var(--parchment);
+            z-index: 6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .character-portrait-small:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+            border-color: var(--crimson);
+        }
+
+        .character-portrait-small img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.3s ease;
+        }
+
+        .character-portrait-small:hover img {
+            transform: scale(1.05);
+        }
+
+        /* 放大查看模态框 */
+        .portrait-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+
+        .portrait-modal.active {
+            display: flex;
+        }
+
+        .portrait-modal img {
+            max-width: 85vw;
+            max-height: 85vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 5px solid var(--gold);
+        }
+
+        .portrait-modal .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: var(--gold);
+            font-size: 2.5rem;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
         /* 顶部徽章区域 */
         .card-header {
             text-align: center;
@@ -205,30 +312,7 @@
             position: relative;
         }
 
-        /* 肖像图片 */
-        .character-portrait {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto 12px;
-            border-radius: 50%;
-            overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-            border: 3px solid var(--gold);
-            position: relative;
-            background: var(--parchment-dark);
-        }
 
-        .character-portrait img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center top;
-            transition: transform 0.3s ease;
-        }
-
-        .card-container:hover .character-portrait img {
-            transform: scale(1.05);
-        }
 
         .character-seal.benedictine { background: linear-gradient(145deg, var(--crimson) 0%, var(--crimson-dark) 100%); }
         .character-seal.franciscan { background: linear-gradient(145deg, var(--forest) 0%, var(--forest-light) 100%); }
@@ -303,12 +387,13 @@
 
         /* 描述区域 */
         .description {
-            background: rgba(232, 220, 192, 0.4);
+            background: rgba(245, 240, 225, 0.85);
             padding: 15px;
             border-radius: 4px;
             margin-bottom: 18px;
             border-left: 3px solid var(--crimson);
             flex: 1;
+            backdrop-filter: blur(2px);
         }
 
         .description-text {
@@ -401,10 +486,13 @@
         <!-- 威廉·巴斯克维尔 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/william-of-baskerville.png" alt="威廉·巴斯克维尔">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/william-of-baskerville.png" alt="威廉·巴斯克维尔">
                         </div>
                         <div class="card-title">Investigator</div>
@@ -453,10 +541,13 @@
         <!-- 阿德索·梅尔克 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/adso-of-melk.png" alt="阿德索·梅尔克">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/adso-of-melk.png" alt="阿德索·梅尔克">
                         </div>
                         <div class="card-title">Narrator</div>
@@ -505,10 +596,13 @@
         <!-- 豪尔赫 -->
         <div class="card-container" data-category="villain">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/jorge-de-burgos.png" alt="豪尔赫·德·布尔戈斯">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/jorge-de-burgos.png" alt="豪尔赫·德·布尔戈斯">
                         </div>
                         <div class="card-title">Antagonist</div>
@@ -557,10 +651,13 @@
         <!-- 阿博院长 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/abbot-abbo.png" alt="阿博院长">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/abbot-abbo.png" alt="阿博院长">
                         </div>
                         <div class="card-title">Abbot</div>
@@ -609,10 +706,13 @@
         <!-- 乌贝蒂诺 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/ubertino-da-casale.png" alt="乌贝蒂诺·达·卡萨莱">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/ubertino-da-casale.png" alt="乌贝蒂诺·达·卡萨莱">
                         </div>
                         <div class="card-title">Mystic</div>
@@ -661,10 +761,13 @@
         <!-- 米凯莱 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/michele-da-cesena.png" alt="米凯莱·达·切塞纳">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/michele-da-cesena.png" alt="米凯莱·达·切塞纳">
                         </div>
                         <div class="card-title">Reformer</div>
@@ -712,10 +815,13 @@
         <!-- 贝尔纳·居伊 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/bernard-gui.png" alt="贝尔纳·居伊">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/bernard-gui.png" alt="贝尔纳·居伊">
                         </div>
                         <div class="card-title">Inquisitor</div>
@@ -764,10 +870,13 @@
         <!-- 马拉希 -->
         <div class="card-container" data-category="victim">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/malachi-of-hildesheim.png" alt="马拉希·德·赫林">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/malachi-of-hildesheim.png" alt="马拉希·德·赫林">
                         </div>
                         <div class="card-title">Librarian</div>
@@ -815,10 +924,13 @@
         <!-- 贝伦加 -->
         <div class="card-container" data-category="victim">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/berengar-of-arundel.png" alt="贝伦加·德·阿尔杜因">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/berengar-of-arundel.png" alt="贝伦加·德·阿尔杜因">
                         </div>
                         <div class="card-title">Assistant</div>
@@ -866,10 +978,13 @@
         <!-- 塞维里努斯 -->
         <div class="card-container" data-category="victim">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/severinus-of-sankt-wendel.png" alt="塞维里努斯·德·萨克森">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/severinus-of-sankt-wendel.png" alt="塞维里努斯·德·萨克森">
                         </div>
                         <div class="card-title">Herbalist</div>
@@ -917,10 +1032,13 @@
         <!-- 阿德尔莫 -->
         <div class="card-container" data-category="victim">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/adelmo-of-otranto.png" alt="阿德尔莫·德·奥特朗托">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/adelmo-of-otranto.png" alt="阿德尔莫·德·奥特朗托">
                         </div>
                         <div class="card-title">Illuminator</div>
@@ -968,10 +1086,13 @@
         <!-- 韦南修斯 -->
         <div class="card-container" data-category="victim">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/venantius-of-salvemec.png" alt="韦南修斯·德·萨洛韦">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/venantius-of-salvemec.png" alt="韦南修斯·德·萨洛韦">
                         </div>
                         <div class="card-title">Translator</div>
@@ -1019,10 +1140,13 @@
         <!-- 村女 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/the-girl.png" alt="村女">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/the-girl.png" alt="村女">
                         </div>
                         <div class="card-title">Village Girl</div>
@@ -1071,10 +1195,13 @@
         <!-- 雷米焦 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/remigio-of-varagine.png" alt="雷米焦·达·瓦罗纳">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/remigio-of-varagine.png" alt="雷米焦·达·瓦罗纳">
                         </div>
                         <div class="card-title">Servant</div>
@@ -1122,10 +1249,13 @@
         <!-- 萨尔瓦托雷 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/salvatore.png" alt="萨尔瓦托雷">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/salvatore.png" alt="萨尔瓦托雷">
                         </div>
                         <div class="card-title">Servant</div>
@@ -1173,10 +1303,13 @@
         <!-- 尼古拉 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/nicholas-of-morimondo.png" alt="尼古拉">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/nicholas-of-morimondo.png" alt="尼古拉">
                         </div>
                         <div class="card-title">Glassmaker</div>
@@ -1224,10 +1357,13 @@
         <!-- 艾马罗 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/aymaro-of-alessandria.png" alt="艾马罗·达·阿斯切利">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/aymaro-of-alessandria.png" alt="艾马罗·达·阿斯切利">
                         </div>
                         <div class="card-title">Monk</div>
@@ -1275,10 +1411,13 @@
         <!-- 本诺 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/benno-of-uppsala.png" alt="本诺·达·乌普萨拉">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/benno-of-uppsala.png" alt="本诺·达·乌普萨拉">
                         </div>
                         <div class="card-title">Scribe</div>
@@ -1326,10 +1465,13 @@
         <!-- 阿尔金多 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/alinardo-of-grottaferrata.png" alt="阿尔金多">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/alinardo-of-grottaferrata.png" alt="阿尔金多">
                         </div>
                         <div class="card-title">Librarian</div>
@@ -1377,10 +1519,13 @@
         <!-- 帕奇菲科 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/pacificus-of-tivoli.png" alt="帕奇菲科·达·蒂沃利">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/pacificus-of-tivoli.png" alt="帕奇菲科·达·蒂沃利">
                         </div>
                         <div class="card-title">Monk</div>
@@ -1428,10 +1573,13 @@
         <!-- 瓦斯托 -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/vasto.png" alt="瓦斯托">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/vasto.png" alt="瓦斯托">
                         </div>
                         <div class="card-title">Cellarer</div>
@@ -1479,10 +1627,13 @@
         <!-- 乔瓦尼 -->
         <div class="card-container" data-category="outsider">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/giovanni.png" alt="乔瓦尼">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/giovanni.png" alt="乔瓦尼">
                         </div>
                         <div class="card-title">Soldier</div>
@@ -1530,10 +1681,13 @@
         <!-- 老阿德索（叙述者） -->
         <div class="card-container" data-category="protagonist">
             <div class="identity-card">
+                <div class="card-background">
+                    <img src="images/adso-of-melk.png" alt="老阿德索">
+                </div>
                 <div class="card-border"></div>
                 <div class="card-content">
                     <div class="card-header">
-                        <div class="character-portrait">
+                        <div class="character-portrait-small">
                             <img src="images/adso-of-melk.png" alt="老阿德索">
                         </div>
                         <div class="card-title">Narrator</div>
@@ -1579,7 +1733,30 @@
         </div>
     </div>
 
+    <!-- 放大查看模态框 -->
+    <div class="portrait-modal" id="portraitModal">
+        <span class="close-btn">&times;</span>
+        <img src="" alt="放大肖像" id="modalImage">
+    </div>
+
     <script>
+        // 头像点击放大功能
+        document.querySelectorAll('.character-portrait-small').forEach(portrait => {
+            portrait.addEventListener('click', function() {
+                const img = this.querySelector('img');
+                const modal = document.getElementById('portraitModal');
+                const modalImg = document.getElementById('modalImage');
+                modalImg.src = img.src;
+                modalImg.alt = img.alt;
+                modal.classList.add('active');
+            });
+        });
+
+        // 关闭模态框
+        document.getElementById('portraitModal').addEventListener('click', function() {
+            this.classList.remove('active');
+        });
+
         // 分类筛选功能
         document.querySelectorAll('.category-btn').forEach(btn => {
             btn.addEventListener('click', function() {
